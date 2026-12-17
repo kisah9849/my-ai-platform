@@ -1,66 +1,149 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>didiAI</title>
-    <style>
-        body {
-            background: #101827;
-            color: white;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 60px 20px;
-        }
-        h1 {
-            color: #64d8cb;
-        }
-        p {
-            color: #cbd5e1;
-        }
-        input {
-            padding: 14px;
-            width: 80%;
-            max-width: 400px;
-            border-radius: 8px;
-            border: none;
-            margin-top: 20px;
-        }
-        button {
-            padding: 14px 25px;
-            background: #64d8cb;
-            border: none;
-            border-radius: 8px;
-            margin-top: 12px;
-            cursor: pointer;
-        }
-    </style>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>didiAI</title>
+
+<style>
+body {
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 40px 15px;
+  margin: 0;
+}
+h1 { color: #64d8cb; font-size: 38px; }
+p { color: #cbd5e1; }
+#chat {
+  max-width: 600px;
+  margin: 30px auto;
+}
+#userInput {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 15px;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
+}
+button {
+  padding: 14px 25px;
+  background: #64d8cb;
+  border: none;
+  border-radius: 8px;
+  margin-top: 12px;
+  cursor: pointer;
+  font-weight: bold;
+}
+#response {
+  background: #1e293b;
+  color: #e2e8f0;
+  padding: 18px;
+  border-radius: 10px;
+  margin-top: 20px;
+  text-align: left;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+</style>
 </head>
+
 <body>
-    <h1>didiAI</h1>
-    <p>Intelligence. Reimagined.</p>
 
-    <input type="text" id="userInput" placeholder="Ask didiAI something...">
-    <br>
-    <button>Get Started</button>
-    <div id="response"></div>
-        <script>
-const button = document.querySelector("button");
+<h1>didiAI</h1>
+<p>Intelligence. Reimagined.</p>
+
+<div id="chat">
+  <input
+    type="text"
+    id="userInput"
+    placeholder="Ask didiAI something..."
+  >
+  <br>
+  <button id="sendButton">Send Message</button>
+  <div id="response">Hello! I'm didiAI. How can I help you today?</div>
+</div>
+
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+  initializeAppCheck,
+  ReCaptchaEnterpriseProvider
+} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
+
+import {
+  getAI,
+  getGenerativeModel,
+  GoogleAIBackend
+} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDFAOFLLXCjSVT2PSMmJk0ufBD_-k97iwA",
+  authDomain: "didiai-8bcd2.firebaseapp.com",
+  projectId: "didiai-8bcd2",
+  storageBucket: "didiai-8bcd2.firebasestorage.app",
+  messagingSenderId: "854669748549",
+  appId: "1:854669748549:web:1f7080933da3a810d9762c"
+};
+
+const app = initializeApp(firebaseConfig);
+
+initializeAppCheck(app, {
+  provider: new ReCaptchaEnterpriseProvider(
+    "6Ldg00kuAAAAAJSrYLZ8X57bfkBXSeRvxp9PNN6p"
+  ),
+  isTokenAutoRefreshEnabled: true
+});
+
+const ai = getAI(app, {
+  backend: new GoogleAIBackend()
+});
+
+const model = getGenerativeModel(ai, {
+  model: "gemini-4-hydrogen"
+});
+
+const chat = model.startChat();
+
 const input = document.getElementById("userInput");
-const response = document.getElementById("response");
+const button = document.getElementById("sendButton");
+const responseBox = document.getElementById("response");
 
-button.addEventListener("click", function() {
-  const message = document.getElementById("userInput").value.trim();
+button.addEventListener("click", async () => {
+  const message = input.value.trim();
 
-  if (message === "") {
-    response.textContent = "Please type something first!";
-  } else {
-    response.textContent = "You said: " + message;
+  if (!message) {
+    responseBox.textContent = "Please type a message first!";
+    return;
   }
+
+  button.disabled = true;
+  responseBox.textContent = "didiAI is thinking...";
+
+  try {
+    const result = await chat.sendMessage(message);
+    responseBox.textContent = result.response.text();
+    input.value = "";
+  } catch (error) {
+    console.error(error);
+    responseBox.textContent =
+      "Sorry, something went wrong. Please try again.";
+  }
+
+  button.disabled = false;
+});
+
+input.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") button.click();
 });
 </script>
+
 </body>
 </html>
