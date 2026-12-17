@@ -43,13 +43,13 @@
     <h1>didiAI</h1>
     <p>Intelligence. Reimagined.</p>
 
-    <input type="text" placeholder="Ask didiAI something...">
+    <input type="text" id="userInput" placeholder="Ask didiAI something...">
     <br>
     <button>Get Started</button>
     <div id="response"></div>
         <script>
 const button = document.querySelector("button");
-const input = document.querySelector("input");
+const input = document.getElementById("userInput");
 const response = document.getElementById("response");
 
 button.addEventListener("click", function() {
